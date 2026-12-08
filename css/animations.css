@@ -28,5 +28,5 @@
   .w>span{transform:none}
   .timeline::after{transform:none}
   .marquee{overflow-x:auto}
-  #glow,#progress{display:none}
+  #progress{display:none}
 }

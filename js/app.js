@@ -4,7 +4,7 @@
   let saved = null; try { saved = localStorage.getItem("theme"); } catch {}
   if (!saved && S.settings.theme !== "auto") root.dataset.theme = S.settings.theme;
   const isDark = () => root.dataset.theme === "dark";
-  const applyTheme = (t) => { root.dataset.theme = t; $('meta[name="theme-color"]').content = t === "dark" ? "#040a1c" : "#fff4f5"; FX.refreshColors(); };
+  const applyTheme = (t) => { root.dataset.theme = t; $('meta[name="theme-color"]').content = t === "dark" ? "#171b22" : "#f7f8fa"; FX.refreshColors(); };
   applyTheme(root.dataset.theme);
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
     let s = null; try { s = localStorage.getItem("theme"); } catch {}
