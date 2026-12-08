@@ -260,31 +260,36 @@ a.row:hover{border-color:var(--accent);transform:translateX(6px);box-shadow:var(
 }
 @media(hover:none),(pointer:coarse){[data-tilt]{transform:none!important}}
 
-/* ===== dekorasi sederhana dan animasi skill ===== */
-.caret,.status i::after,.ripple,.qr-box::after,.btn.primary::after,.ring i,.w{display:none}
-.grad-text{color:var(--accent-text);background:none;animation:none}
-.core{background:var(--surface-solid);color:var(--accent-text);border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 30px -20px var(--glow);animation:none}
-.ring{display:none}
-.float{box-shadow:0 8px 24px -20px var(--ink);animation:skillBob 5s ease-in-out infinite}
-.net line,.net .node,.net .hub,.avatar::before,.qr-box,.sup-card.main:hover::before{animation:none!important}
-.net line{animation:none}
-.cta::before,.cta::after{display:none}
-.timeline::after{transform:none}
-.marquee{-webkit-mask-image:none;mask-image:none;margin:1.5rem 0;padding:.85rem 0;border-block:1px solid var(--line);background:var(--surface)}
-.track{width:max-content;animation:marquee 48s linear infinite}
-.track.rev{animation-direction:reverse}
-.marquee:hover .track{animation-play-state:paused}
-.grp{flex-wrap:nowrap;justify-content:flex-start;padding-right:.8rem}
-.pill{padding:.35rem .85rem;border-color:var(--line);background:var(--surface-solid);font-size:.9rem;animation:skillPulse 4.8s ease-in-out infinite}
-.grp .pill:nth-child(3n+2){animation-delay:-1.6s}
-.grp .pill:nth-child(3n){animation-delay:-3.2s}
-.js [data-reveal]{translate:0 12px;transition:opacity .7s var(--ease) var(--d,0ms),translate .7s var(--ease) var(--d,0ms)}
-.js [data-reveal="left"],.js [data-reveal="right"]{translate:0 12px}
-.js [data-reveal="zoom"]{translate:0 12px;scale:1}
-[data-tilt]{transform:none;position:relative;will-change:auto}
-[data-tilt]::after{display:none}
-[data-tilt]:hover{transform:translateY(-2px)}
-.btn{translate:none}
+/* ===== finishing animasi ===== */
+.hero-art{isolation:isolate}
+.hero-art.in .orbit{animation:orbitReveal 1.1s var(--ease) both}
+.orbit::before{content:"";position:absolute;inset:18%;border-radius:50%;border:1px solid rgba(var(--fx),.12);box-shadow:0 0 80px -35px var(--glow);animation:pulseCore 5s ease-in-out infinite}
+.core{overflow:hidden}
+.core::after{content:"";position:absolute;width:42%;height:160%;left:-80%;top:-30%;background:linear-gradient(110deg,transparent,rgba(255,255,255,.28),transparent);animation:shimmer 5s ease-in-out infinite}
+.status i::after{background:var(--accent)}
+.skill-chips .chip{will-change:transform,border-color}
+.tile,.person,.proj,.stat,.type,.sup-card{transform-style:preserve-3d}
+.tile::before,.proj::before,.person::before,.sup-card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(var(--fx),.08),transparent 38%,rgba(var(--fx),.04));opacity:0;transition:opacity .35s}
+.tile:hover::before,.proj:hover::before,.person:hover::before,.sup-card:hover::before{opacity:1}
+.marquee{padding-block:.65rem}
+
+@media(max-width:640px){
+  .hero{padding-top:2.5rem}
+  .hero-art.in .orbit{animation-duration:.85s}
+  .orbit{max-width:290px}
+  .float{font-size:.78rem;padding:.34rem .78rem}
+  .ring i{width:9px;height:9px;top:-5px;left:calc(50% - 4.5px)}
+  .ring i:nth-child(2){bottom:-5px;top:auto}
+  .ring i:nth-child(3){top:calc(50% - 4.5px);right:-5px}
+  .js [data-reveal]{translate:0 18px;transition-duration:.72s}
+  .js [data-reveal="left"],.js [data-reveal="right"]{translate:0 18px}
+  .js [data-reveal="zoom"]{translate:0 18px;scale:1}
+  .marquee{-webkit-mask-image:none;mask-image:none}
+}
+[data-tilt]:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-2px)}
+.sup-card[data-tilt]{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.sup-card[data-tilt]:hover{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-3px)}
+.btn{translate:var(--tx,0) var(--ty,0)}
 
 .tile .ico,.type .ico,.sup-card.main .sup-ico{background:var(--accent-grad);box-shadow:none}
 .sup-card.main{background:var(--surface)}

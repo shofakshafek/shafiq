@@ -2,8 +2,7 @@ window.Pages = (() => {
   const { esc, safeUrl, ic } = UI;
   const S = SITE, D = S.donation, SUP = S.support, C = S.collab;
   const initials = S.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-
-  const chips = (a) => (a && a.length ? `<div class="chips">${a.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>` : "");
+  const chips = (a, stagger = false) => (a && a.length ? `<div class="chips${stagger ? " skill-chips" : ""}"${stagger ? " data-stagger" : ""}>${a.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div>` : "");
   const head = (t, lead) => `<div class="wrap page-head"><h1 data-split>${esc(t)}</h1>${lead ? `<p class="lead" data-reveal style="--d:300ms">${esc(lead)}</p>` : ""}</div>`;
   const empty = (t, p, extra = "") => `<div class="empty" data-reveal><h2>${t}</h2><p>${p}</p>${extra}</div>`;
 
@@ -68,7 +67,7 @@ window.Pages = (() => {
       <div class="stack">
         <section data-reveal><h2>Tentang saya</h2>${S.bio.map((p) => `<p>${esc(p)}</p>`).join("")}</section>
         <section><h2 data-reveal>Prinsip</h2><ul class="principles" data-stagger>${S.principles.map((p) => `<li><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></li>`).join("")}</ul></section>
-        <section><h2 data-reveal>Keahlian</h2>${S.skills.map((g) => `<div data-reveal><h3>${esc(g.group)}</h3>${chips(g.items)}</div>`).join("")}</section>
+        <section><h2 data-reveal>Keahlian</h2>${S.skills.map((g) => `<div class="skill-group" data-reveal><h3>${esc(g.group)}</h3>${chips(g.items, true)}</div>`).join("")}</section>
         <section data-reveal><h2>Minat</h2>${chips(S.interests)}</section>
       </div>
     </div>`;
