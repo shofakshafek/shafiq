@@ -11,6 +11,7 @@
   const overlay = document.getElementById("overlay");
   const gameOver = document.getElementById("gameOver");
   const finalScore = document.getElementById("finalScore");
+  const pauseBanner = document.getElementById("pauseBanner");
 
   const startBtn = document.getElementById("startBtn");
   const restartBtn = document.getElementById("restartBtn");
@@ -23,10 +24,11 @@
   let dpr = 1;
   let last = 0;
   let running = false;
+  let paused = false;
 
   let score = 0;
   let coins = 0;
-  let best = Number(localStorage.getItem("neonTaxiBest") || 0);
+  let best = 0;
 
   let roadOffset = 0;
   let spawnTimer = 0;
@@ -37,8 +39,7 @@
   let particles = [];
 
   let boosting = false;
-
-  const keys = {};
+  let swipeStart = null;
 
   const lanes = [0.34, 0.5, 0.66];
 
@@ -85,8 +86,11 @@
   function reset() {
     score = 0;
     coins = 0;
+    paused = false;
+    boosting = false;
+    swipeStart = null;
     roadOffset = 0;
-    spawnTimer = 0.4;
+    spawnTimer = 1.2;
     coinTimer = 1;
 
     traffic = [];
@@ -96,7 +100,7 @@
     player.lane = 1;
     player.x = laneX(1);
     player.y = H * 0.75;
-    player.invincible = 0;
+    player.invincible = 2.5;
 
     scoreEl.textContent = "0000";
     coinsEl.textContent = "0";
@@ -110,6 +114,7 @@
 
     overlay.classList.add("hidden");
     gameOver.classList.add("hidden");
+    pauseBanner.classList.add("hidden");
 
     statusEl.textContent = "SHIFT AKTIF";
     last = performance.now();
@@ -121,22 +126,32 @@
     const final = Math.floor(score);
 
     finalScore.textContent = String(final).padStart(4, "0");
-
-    if (final > best) {
-      best = final;
-
-      localStorage.setItem("neonTaxiBest", best);
-
-      bestEl.textContent = String(best).padStart(4, "0");
-    }
+    best = Math.max(best, final, B.hs);
+    B.score(final);
+    bestEl.textContent = String(best).padStart(4, "0");
 
     gameOver.classList.remove("hidden");
     statusEl.textContent = "SHIFT SELESAI";
+    pauseBanner.classList.add("hidden");
   }
 
   function roundedRect(x, y, w, h, r, fill, stroke) {
     ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(x, y, w, h, r);
+    } else {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
 
     if (fill) {
       ctx.fillStyle = fill;
@@ -322,7 +337,7 @@
   }
 
   function moveLane(direction) {
-    if (!running) return;
+    if (!running || paused) return;
 
     player.lane = Math.max(
       0,
@@ -331,7 +346,7 @@
   }
 
   function setBoost(value) {
-    boosting = value;
+    boosting = value && running && !paused;
   }
 
   function update(dt) {
@@ -429,6 +444,7 @@
 
   function render() {
     drawWorld();
+    bestEl.textContent = String(Math.max(best, B.hs, Math.floor(score))).padStart(4, "0");
 
     // Koin
     pickups.forEach(coin => {
@@ -490,7 +506,7 @@
 
     last = now;
 
-    if (running) {
+    if (running && !paused) {
       update(dt);
     }
 
@@ -499,17 +515,51 @@
     requestAnimationFrame(loop);
   }
 
+  B.onCmd = command => {
+    if (command === "pause" && running) {
+      paused = true;
+      boosting = false;
+      statusEl.textContent = "SHIFT DIJEDA";
+      pauseBanner.classList.remove("hidden");
+    } else if (command === "resume" && running) {
+      paused = false;
+      statusEl.textContent = "SHIFT AKTIF";
+      pauseBanner.classList.add("hidden");
+      last = performance.now();
+    } else if (command === "restart") {
+      start();
+    }
+  };
+
+  function togglePause() {
+    if (!running) return;
+
+    paused = !paused;
+    boosting = false;
+
+    if (paused) {
+      statusEl.textContent = "SHIFT DIJEDA";
+      pauseBanner.classList.remove("hidden");
+    } else {
+      statusEl.textContent = "SHIFT AKTIF";
+      pauseBanner.classList.add("hidden");
+      last = performance.now();
+    }
+  }
+
   // Tombol permainan
   startBtn.addEventListener("click", start);
   restartBtn.addEventListener("click", start);
 
   leftBtn.addEventListener("pointerdown", event => {
     event.preventDefault();
+    leftBtn.setPointerCapture?.(event.pointerId);
     moveLane(-1);
   });
 
   rightBtn.addEventListener("pointerdown", event => {
     event.preventDefault();
+    rightBtn.setPointerCapture?.(event.pointerId);
     moveLane(1);
   });
 
@@ -522,45 +572,84 @@
     boostBtn.addEventListener(eventName, () => setBoost(false));
   });
 
+  canvas.addEventListener("pointerdown", event => {
+    if (!running || paused) return;
+    swipeStart = { x: event.clientX, y: event.clientY };
+    canvas.setPointerCapture?.(event.pointerId);
+  });
+
+  canvas.addEventListener("pointerup", event => {
+    if (!swipeStart) return;
+
+    const dx = event.clientX - swipeStart.x;
+    const dy = event.clientY - swipeStart.y;
+
+    if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy)) {
+      moveLane(dx > 0 ? 1 : -1);
+    } else if (dy < -24) {
+      setBoost(true);
+      setTimeout(() => setBoost(false), 350);
+    }
+
+    swipeStart = null;
+  });
+
+  canvas.addEventListener("pointercancel", () => {
+    swipeStart = null;
+  });
+
   // Keyboard PC
   window.addEventListener("keydown", event => {
-    if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) {
+    const key = event.key.toLowerCase();
+
+    if (["arrowleft", "arrowright", " ", "a", "d", "p", "escape", "r", "enter"].includes(key)) {
       event.preventDefault();
     }
 
     if (!event.repeat) {
-      if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+      if (key === "arrowleft" || key === "a") {
         moveLane(-1);
       }
 
-      if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+      if (key === "arrowright" || key === "d") {
         moveLane(1);
+      }
+
+      if (key === "p" || key === "escape") {
+        togglePause();
+      }
+
+      if (key === "r" || (key === "enter" && !running)) {
+        start();
       }
     }
 
-    if (event.key === " " || event.key === "Shift") {
+    if (key === " " || key === "shift") {
       setBoost(true);
-    }
-
-    if (event.key === "Enter" && !running) {
-      start();
     }
   });
 
   window.addEventListener("keyup", event => {
-    if (event.key === " " || event.key === "Shift") {
+    const key = event.key.toLowerCase();
+    if (key === " " || key === "shift") {
       setBoost(false);
     }
   });
 
   window.addEventListener("blur", () => {
     setBoost(false);
+    if (running && !paused) togglePause();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && running && !paused) togglePause();
   });
 
   window.addEventListener("resize", resize);
 
   resize();
   reset();
+  B.ready();
 
   requestAnimationFrame(now => {
     last = now;
