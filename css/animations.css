@@ -1,6 +1,10 @@
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(6vmax,5vmax) scale(1.18)}}
 @keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -14px}}
+@keyframes skillBob{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes skillPulse{0%,100%{border-color:var(--line)}50%{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}}
+@keyframes loaderMark{from{opacity:0;transform:scale(.76)}to{opacity:1;transform:scale(1)}}
+@keyframes loaderLine{to{transform:scaleX(1)}}
 @keyframes pulseCore{0%,100%{box-shadow:0 0 0 14px rgba(var(--fx),.1),0 0 90px var(--glow)}50%{box-shadow:0 0 0 26px rgba(var(--fx),.04),0 0 130px var(--glow)}}
 @keyframes pulseText{50%{opacity:.45}}
 @keyframes blink{50%{opacity:0}}

@@ -261,12 +261,12 @@ a.row:hover{border-color:var(--accent);transform:translateX(6px);box-shadow:var(
 @media(hover:none),(pointer:coarse){[data-tilt]{transform:none!important}}
 
 /* ===== dekorasi sederhana dan animasi skill ===== */
-.ld-ring,.caret,.status i::after,.ripple,.qr-box::after,.btn.primary::after,.ring i,.w{display:none}
+.caret,.status i::after,.ripple,.qr-box::after,.btn.primary::after,.ring i,.w{display:none}
 .grad-text{color:var(--accent-text);background:none;animation:none}
 .core{background:var(--surface-solid);color:var(--accent-text);border:1px solid var(--line);border-radius:24px;box-shadow:0 12px 30px -20px var(--glow);animation:none}
 .ring{display:none}
-.float{box-shadow:0 8px 24px -20px var(--ink);animation:none}
-.net line,.net .node,.net .hub,.avatar::before,.qr-box,.ld b,.sup-card.main:hover::before{animation:none!important}
+.float{box-shadow:0 8px 24px -20px var(--ink);animation:skillBob 5s ease-in-out infinite}
+.net line,.net .node,.net .hub,.avatar::before,.qr-box,.sup-card.main:hover::before{animation:none!important}
 .net line{animation:none}
 .cta::before,.cta::after{display:none}
 .timeline::after{transform:none}
@@ -275,7 +275,9 @@ a.row:hover{border-color:var(--accent);transform:translateX(6px);box-shadow:var(
 .track.rev{animation-direction:reverse}
 .marquee:hover .track{animation-play-state:paused}
 .grp{flex-wrap:nowrap;justify-content:flex-start;padding-right:.8rem}
-.pill{padding:.35rem .85rem;border-color:var(--line);background:var(--surface-solid);font-size:.9rem}
+.pill{padding:.35rem .85rem;border-color:var(--line);background:var(--surface-solid);font-size:.9rem;animation:skillPulse 4.8s ease-in-out infinite}
+.grp .pill:nth-child(3n+2){animation-delay:-1.6s}
+.grp .pill:nth-child(3n){animation-delay:-3.2s}
 .js [data-reveal]{translate:0 12px;transition:opacity .7s var(--ease) var(--d,0ms),translate .7s var(--ease) var(--d,0ms)}
 .js [data-reveal="left"],.js [data-reveal="right"]{translate:0 12px}
 .js [data-reveal="zoom"]{translate:0 12px;scale:1}
@@ -291,6 +293,11 @@ a.row:hover{border-color:var(--accent);transform:translateX(6px);box-shadow:var(
 .sec>h2,.stack h2{display:flex;align-items:center;gap:1rem}
 .sec>h2::after,.stack h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 .foot{border-top:1px solid var(--line);background:none}
+
+.ld{isolation:isolate}
+.ld::before{content:"";position:absolute;inset:0;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1.8s linear infinite}
+.ld::after{content:"";position:absolute;left:25%;right:25%;bottom:-12px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);animation:loaderLine .7s var(--ease) .15s forwards}
+.ld b{position:relative;z-index:1;animation:loaderMark .7s var(--ease) both}
 
 /* jam */
 .meta{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1.2rem}.meta .status{margin:0}
